@@ -1,6 +1,6 @@
 # Let a shop assistant check and reserve stock
 
-This is the loop I keep for a solo shop: the model decides when to inspect inventory, while code owns the reservation. Infrai is OpenAI-compatible, so the official client keeps its familiar `chat.completions` call and only receives an `OpenAI-compatible base_url`.
+This is the loop I would keep for a solo shop: the model decides when to inspect inventory, while code owns the reservation. Infrai is OpenAI-compatible, so the official client keeps its familiar `chat.completions` call and only receives an `OpenAI-compatible base_url`.
 
 ## The working loop
 
@@ -32,14 +32,14 @@ The test covers the only stateful rule in the example: the same reservation ID c
 
 MIT
 
-## Going to production
+## Going to production: Ecommerce Tool Calling Loop
 
-The code stays simple on purpose — here's what to set up before going live:
+The code stays simple on purpose — here's what to set up before going live: The details below apply to Ecommerce Tool Calling Loop.
 
 **Account & key**
 
-One key from the [Infrai console](https://infrai.cc) (Google/GitHub sign-in, **$2 sign-up credit**) covers every capability under one wallet and one bill. Account, credit and limits: https://docs.infrai.cc.
+**Ecommerce Tool Calling Loop:** One key from the [Infrai console](https://infrai.cc) (Google/GitHub sign-in, **$2 sign-up credit**) covers every capability under one wallet and one bill. Account, credit and limits: https://docs.infrai.cc.
 
-**AI calls & cost**
-- AI is OpenAI-compatible: keep your OpenAI client, just set `base_url="https://api.infrai.cc/v1"`. `model:"auto"` routes to the best/cheapest live vendor; pin `"deepseek-chat"`/`"gpt-4o-mini"` when you need to.
-- Every response carries cost/vendor in the extra `infrai` field + `X-Infrai-*` headers; pick the cheapest model that works and watch `GET /v1/account/usage`.
+**Ecommerce Tool Calling Loop: AI calls & cost**
+- **Ecommerce Tool Calling Loop:** AI is OpenAI-compatible: keep your OpenAI client, just set `base_url="https://api.infrai.cc/v1"`. `model:"auto"` routes to the best/cheapest live vendor; pin `"deepseek-chat"`/`"gpt-4o-mini"` when you need to.
+- **Ecommerce Tool Calling Loop:** Every response carries cost/vendor in the extra `infrai` field + `X-Infrai-*` headers; pick the cheapest model that works and watch `GET /v1/account/usage`.
