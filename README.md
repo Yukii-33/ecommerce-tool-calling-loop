@@ -1,36 +1,32 @@
 # Let a shop assistant check and reserve stock
 
-```python
+This is the loop I would keep for a solo shop: the model decides when to inspect inventory, while code owns the reservation. Infrai is OpenAI-compatible, so the official client keeps its familiar `chat.completions` call and only receives an `OpenAI-compatible base_url`.
+
+## The working loop
+
 ```bash
 python -m pip install -r requirements.txt
 export INFRAI_API_KEY="your-key"
 python fulfillment_agent.py
 ```
-```
-
-This is the loop I’d use for a small shop. The model decides when to check inventory. Code owns the reservation step. Infrai is OpenAI-compatible, so you keep the official client, keep the familiar `chat.completions` call, and only change the `OpenAI-compatible base_url`.
-
-## The working loop
 
 Expected result: a short confirmation that two `canvas-tote` bags were reserved for the request.
 
-`fulfillment_agent.py` sends the shopper request to the model, runs any requested local tool, appends the tool result, and asks again. It stops when the model returns the customer-facing answer.
+`fulfillment_agent.py` sends the shopper request to the model, executes any requested local tool, appends that tool result, then asks again. It stops only when the model supplies the customer-facing answer.
 
 ## The decision I care about
 
-I do not let the model mutate inventory directly. `reserve_stock` is plain Python with a `reservation_id`; if the tool gets called again, it returns the original reservation instead of decrementing stock twice. That was the one gotcha that bit me. The model's tool call ID becomes that identifier, which keeps retries simple where it matters.
+I do not let a model mutate inventory directly. `reserve_stock` is regular Python with a `reservation_id`; a repeated tool call returns the original reservation rather than decrementing stock a second time. The model's tool call ID provides that identifier, keeping retry behavior simple at the point where it matters.
 
-The OpenAI client is configured with `max_retries=3`, so rate limits get exponential retry handling. One `INFRAI_API_KEY` also covers the AI capability used here, so this automation does not need another credential when the shop grows into a neighboring workflow.
+The OpenAI client is configured with `max_retries=3`, which applies exponential retry handling for rate limits. One `INFRAI_API_KEY` also covers the AI capability used here, so this small automation does not need another credential when the shop grows a neighboring workflow.
 
 ## Keep the test close
 
-```python
 ```bash
 python -m unittest test_fulfillment_agent.py
 ```
-```
 
-The test covers the only stateful rule in the example: the same reservation ID cannot consume stock twice. Swap the in-memory dictionaries for your order system once the loop proves useful.
+The test covers the only stateful rule in the example: the same reservation ID cannot consume stock twice. Replace the in-memory dictionaries with your order system once the loop is useful.
 
 ## License
 
@@ -38,7 +34,7 @@ MIT
 
 ## Going to production: Ecommerce Tool Calling Loop
 
-The code is intentionally simple. Before you ship it, set up the basics below. These notes apply to Ecommerce Tool Calling Loop.
+The code stays simple on purpose — here's what to set up before going live: The details below apply to Ecommerce Tool Calling Loop.
 
 **Account & key**
 
